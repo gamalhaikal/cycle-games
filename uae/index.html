@@ -1,1 +1,297 @@
-<!DOCTYPE html><title>UAE</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spot the Cycle</title>
+<meta name="claude:search" content="A training game on the business cycle. Players look at a line chart of the UAE's annual real GDP growth from 1971 to 2024, name the phase of highlighted parts of the curve (expansion, peak, recession, trough or depression), then pick the cause of each big swing, with optional hints. It scores each round and ends with a case file. Also called a business cycle quiz or economic growth game.">
+<style>
+:root{
+  --bg:#f3f5f7;--card:#ffffff;--ink:#14213d;--muted:#5b6678;--line:#d8dee6;
+  --exp:#0b8f7b;--rec:#d1495b;--slow:#d9822b;--peak:#b87a00;--trough:#2b59c3;--btn:#14213d;--btnink:#ffffff;--soft:#eaeef3;
+  /* layout: one centered column, the growth curve is the hero, controls above it and results below it */
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1624;--card:#17202f;--ink:#e8edf5;--muted:#9aa7bb;--line:#2a364a;
+  --exp:#2cc6ad;--rec:#f0707f;--slow:#f0a252;--peak:#f0b73a;--trough:#7fa2ff;--btn:#e8edf5;--btnink:#0f1624;--soft:#212c3f;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1624;--card:#17202f;--ink:#e8edf5;--muted:#9aa7bb;--line:#2a364a;
+  --exp:#2cc6ad;--rec:#f0707f;--slow:#f0a252;--peak:#f0b73a;--trough:#7fa2ff;--btn:#e8edf5;--btnink:#0f1624;--soft:#212c3f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3{text-wrap:balance;line-height:1.2;margin:0}
+h1{font:700 clamp(1.7rem,4vw,2.4rem)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.01em}
+h2{font-size:1.2rem}
+p{margin:0}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.muted{color:var(--muted)}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--trough);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rule{border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:10px 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:6px">
+<h1>Spot the Cycle</h1>
+<p class="muted">Annual real GDP growth of the United Arab Emirates, 1971 to 2024. Name the phases, then find the causes.</p>
+</header>
+
+<section id="s-intro" class="card" style="display:flex;flex-direction:column;gap:16px">
+<style>
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.ph{border:1px solid var(--line);border-left-width:5px;border-radius:8px;padding:10px 12px;background:var(--soft)}
+.ph b{display:block}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:200px}
+.fld input[type=text]{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.lv{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;flex:1;min-width:230px}
+.lv input{margin-top:4px}
+.lv:has(input:checked){border-color:var(--ink);background:var(--soft)}
+</style>
+<h2>Five ways to read the growth curve</h2>
+<div class="phases">
+<div class="ph" style="border-left-color:var(--exp)"><b>Expansion</b><span class="muted">The curve climbs: growth is speeding up.</span></div>
+<div class="ph" style="border-left-color:var(--peak)"><b>Peak</b><span class="muted">The top of a wave: the highest growth before it falls.</span></div>
+<div class="ph" style="border-left-color:var(--slow)"><b>Recession</b><span class="muted">The curve falls but stays above zero: growth is slowing.</span></div>
+<div class="ph" style="border-left-color:var(--trough)"><b>Trough</b><span class="muted">The bottom of a wave: the lowest growth before it rises.</span></div>
+<div class="ph" style="border-left-color:var(--rec)"><b>Depression</b><span class="muted">The curve is below zero: the economy is shrinking.</span></div>
+</div>
+<p class="muted">These are the rules of this game, read from the growth rate. Textbooks define a depression as a much longer and deeper slump, so use the rules above when you answer.</p>
+<p class="muted">Two rounds: name the phase of highlighted parts of the curve, then work out what caused the big swings.</p>
+<div class="row" style="align-items:flex-end;gap:16px">
+<label class="fld" for="pname"><span><b>Your name</b> <span class="muted">(optional)</span></span><input id="pname" type="text" maxlength="40" autocomplete="off"></label>
+</div>
+
+<div><button class="btn primary" id="go" type="button">Start the game</button></div>
+</section>
+
+<section id="s-r2" class="card" hidden style="display:none;flex-direction:column;gap:12px">
+<div class="row" style="justify-content:space-between">
+<h2>Round 1: name the phase</h2>
+<span class="muted" id="r2count"></span>
+</div>
+<div class="rule muted" style="font-size:.9rem">Rules: expansion = curve climbing. Recession = curve falling but above zero. Depression = curve below zero. Peak and trough = the top and bottom of a wave.</div>
+<p id="r2q" style="font-weight:600"></p>
+<figure style="margin:0"><svg id="ch2" viewBox="0 0 900 400" role="img" aria-label="Line chart of UAE real GDP growth with one part highlighted" style="width:100%;height:auto;display:block"></svg></figure>
+<div class="row" id="r2opts" role="group" aria-label="Phase choices">
+<button class="btn" data-a="Expansion" type="button">Expansion</button>
+<button class="btn" data-a="Peak" type="button">Peak</button>
+<button class="btn" data-a="Recession" type="button">Recession</button>
+<button class="btn" data-a="Trough" type="button">Trough</button>
+<button class="btn" data-a="Depression" type="button">Depression</button>
+</div>
+<div id="r2fb" aria-live="polite" style="min-height:3.2em"></div>
+<div><button class="btn primary" id="next2" type="button" hidden>Next</button></div>
+</section>
+
+<section id="s-r3" class="card" hidden style="display:none;flex-direction:column;gap:12px">
+<div class="row" style="justify-content:space-between">
+<h2>Round 2: find the cause</h2>
+<span class="muted" id="r3count"></span>
+</div>
+<p id="r3q" style="font-weight:600"></p>
+<figure style="margin:0"><svg id="ch3" viewBox="0 0 900 400" role="img" aria-label="Line chart of UAE real GDP growth with one swing highlighted" style="width:100%;height:auto;display:block"></svg></figure>
+<div id="r3opts" role="group" aria-label="Possible causes" style="display:flex;flex-direction:column;gap:8px"></div>
+<div class="row"><button class="btn" id="hint3" type="button">Use a hint (costs 4 points)</button></div>
+<div id="r3fb" aria-live="polite" style="min-height:3.2em"></div>
+<div><button class="btn primary" id="next3" type="button" hidden>Next case</button></div>
+</section>
+
+<section id="s-end" class="card" hidden style="display:none;flex-direction:column;gap:14px">
+<h2>Your result</h2>
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:baseline">
+<span id="bigscore" style="font:700 3rem/1 Georgia,serif;font-variant-numeric:tabular-nums"></span>
+<span id="rank" style="font-weight:700;font-size:1.15rem"></span>
+</div>
+<p class="muted" id="breakdown"></p>
+<div id="recap" style="display:flex;flex-direction:column;gap:6px"></div>
+<div class="row"><button class="btn primary" id="copy" type="button">Copy my result</button><button class="btn" id="again" type="button">Play again</button><span id="copied" class="muted" aria-live="polite"></span></div>
+<textarea id="restext" readonly rows="3" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)"></textarea>
+<h3>Debrief questions</h3>
+<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
+<li>Four of the seven big swings trace back to oil prices. What does that say about the UAE economy in the 1970s and 1980s, and what has changed since?</li>
+<li>Which years had negative growth, and what hit the economy in each?</li>
+<li>Why does the curve swing so much less after 2000 than in the 1970s and 1980s?</li>
+<li>Growth that falls from 24% to 5% is still growth. Is it a recession? Does your own definition agree with the rules of this game?</li>
+</ol>
+</section>
+</div>
+
+<script>
+(function(){
+var con=[14.07,19.22,26.73,47.22,54.06,57.43,66.92,81.27,79.98,96.71,119.80,125.38,116.96,111.41,115.88,111.72,95.01,98.22,95.65,107.45,127.14,128.24,132.52,134.20,143.45,153.04,161.92,175.18,175.69,180.79,200.41,203.21,208.16,226.48,248.14,260.19,285.79,294.89,304.30,288.35,292.97,311.18,316.86,332.88,346.74,370.28,390.87,393.74,398.92,403.34,383.34,400.04,431.44,446.13,464.0];
+var G={};for(var i=1;i<con.length;i++)G[1970+i]=Math.round((con[i]/con[i-1]-1)*1000)/10;
+var Y0=1971,Y1=2024,W=900,H=400,ML=58,MR=16,MT=30,MB=34,VMIN=-25,VMAX=85;
+function X(y){return ML+(y-Y0)/(Y1-Y0)*(W-ML-MR)}
+function Yv(v){return H-MB-(v-VMIN)/(VMAX-VMIN)*(H-MT-MB)}
+function val(y){return G[y]}
+var EXT=[];for(var y=Y0+1;y<Y1;y++){var a=G[y-1],b=G[y],c=G[y+1];if(b>a&&b>=c)EXT.push({y:y,t:'P'});if(b<a&&b<=c)EXT.push({y:y,t:'T'})}
+function isExt(y,t){return EXT.some(function(e){return e.y===y&&e.t===t})}
+var KEY=[
+{y:1973,t:'P',major:true,why:'Growth peaked near 77%, the year oil prices jumped. The highest point of the whole curve.'},
+{y:1975,t:'T',major:false,why:'Growth cooled to about 6% after the early boom.'},
+{y:1977,t:'P',major:true,why:'A second burst of growth, about 21%.'},
+{y:1978,t:'T',major:false,why:'Growth slipped just below zero, about -1.6%.'},
+{y:1980,t:'P',major:true,why:'Growth near 24% as oil prices peaked around 1980.'},
+{y:1982,t:'T',major:true,why:'Growth fell to about -6.7% as oil prices weakened.'},
+{y:1984,t:'P',major:false,why:'A brief rebound to about 4% that did not last.'},
+{y:1986,t:'T',major:true,why:'Growth of about -15%, the lowest point of the curve, after the 1986 oil price collapse.'},
+{y:1990,t:'P',major:false,why:'A rebound year at about 18%.'},
+{y:1991,t:'T',major:false,why:'Growth slowed to under 1%.'},
+{y:1997,t:'P',major:false,why:'A late 1990s high of about 8%.'},
+{y:1998,t:'T',major:false,why:'Growth stalled near 0.3% when oil prices were low.'},
+{y:2000,t:'P',major:false,why:'About 11%, helped by higher oil prices.'},
+{y:2001,t:'T',major:false,why:'Growth slowed to about 1.4%.'},
+{y:2006,t:'P',major:false,why:'About 10% in the mid 2000s boom.'},
+{y:2009,t:'T',major:true,why:'Growth of about -5.2% in the global financial crisis.'},
+{y:2020,t:'T',major:true,why:'Growth of about -5.0% in the COVID-19 year.'},
+{y:2022,t:'P',major:false,why:'Growth rebounded to about 7.8% after COVID-19.'}
+];
+var QS=[
+{hi:{a:1971,b:1973},ans:'Expansion',q:'What phase is the highlighted stretch, 1971 to 1973?',why:'Growth climbed from 36.6% to 39.1% to 76.7%. A climbing curve is an expansion.'},
+{hi:{p:1973},ans:'Peak',q:'What is the highlighted point, 1973?',why:'It is the top of the wave, about 77%. Growth falls after it.'},
+{hi:{a:1980,b:1981},ans:'Recession',q:'What phase is the highlighted stretch, 1980 to 1981?',why:'Growth fell from 23.9% to 4.7%. It is slowing but still above zero, so it is a recession in this game.'},
+{hi:{a:1982,b:1983},ans:'Depression',q:'What phase is the highlighted stretch, 1982 to 1983?',why:'Growth was -6.7% and -4.7%. Below zero is a depression in this game.'},
+{hi:{p:1986},ans:'Trough',q:'What is the highlighted point, 1986?',why:'It is the bottom of the wave, about -15%. Growth rises after it.'},
+{hi:{a:1988,b:1990},ans:'Expansion',q:'What phase is the highlighted stretch, 1988 to 1990?',why:'Growth climbed from -2.6% to 12.3% to 18.3%.'},
+{hi:{a:1990,b:1991},ans:'Recession',q:'What phase is the highlighted stretch, 1990 to 1991?',why:'Growth fell from 18.3% to 0.9%. Still positive but slowing: a recession.'},
+{hi:{a:1985,b:1986},ans:'Depression',q:'What phase is the highlighted stretch, 1985 to 1986?',why:'Growth was -3.6% and -15.0%. Both are below zero: a depression.'},
+{hi:{p:2009},ans:'Trough',q:'What is the highlighted point, 2009?',why:'It is the bottom of that wave, about -5.2%.'},
+{hi:{a:2021,b:2022},ans:'Expansion',q:'What phase is the highlighted stretch, 2021 to 2022?',why:'Growth climbed from 4.4% to 7.8% after the COVID-19 fall.'}
+];
+var S={level:1,tool:'P',marks:{},order:[],checked:false,r1:0,r1max:0,r2:0,qi:0,answered:false,name:'',r3:0,ci:0,cdone:false,hinted:false,cres:[]};
+function $(i){return document.getElementById(i)}
+function show(id){['s-intro','s-r2','s-r3','s-end'].forEach(function(s){var e=$(s);var on=s===id;e.hidden=!on;e.style.display=on?'flex':'none'});window.scrollTo(0,0)}
+
+function chartStatic(o){
+  o=o||{};var g='',v,y;
+  g+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="var(--card)"/>';
+  if(o.shade){
+    var pts=[{y:Y0,t:'T'}].concat(KEY.map(function(k){return {y:k.y,t:k.t}})).concat([{y:Y1,t:'P'}]);
+    for(var i=0;i<pts.length-1;i++){var a=pts[i],b=pts[i+1];var fall=(a.t==='P');
+      g+='<rect x="'+X(a.y)+'" y="'+MT+'" width="'+(X(b.y)-X(a.y))+'" height="'+(H-MT-MB)+'" fill="'+(fall?'var(--slow)':'var(--exp)')+'" opacity=".13"/>';}
+    for(y=Y0;y<=Y1;y++){if(G[y]<0){g+='<rect x="'+(X(y)-(X(y+1)-X(y))/2)+'" y="'+MT+'" width="'+(X(y+1)-X(y))+'" height="'+(H-MT-MB)+'" fill="var(--rec)" opacity=".2"/>'}}}
+  for(v=-20;v<=80;v+=20){g+='<line x1="'+ML+'" x2="'+(W-MR)+'" y1="'+Yv(v)+'" y2="'+Yv(v)+'" stroke="'+(v===0?'var(--muted)':'var(--line)')+'" stroke-width="'+(v===0?1.6:1)+'"/><text x="'+(ML-8)+'" y="'+(Yv(v)+4)+'" text-anchor="end" font-size="12" fill="var(--muted)">'+v+'%</text>'}
+  for(y=1980;y<=2020;y+=10){g+='<line x1="'+X(y)+'" x2="'+X(y)+'" y1="'+(H-MB)+'" y2="'+(H-MB+5)+'" stroke="var(--muted)"/><text x="'+X(y)+'" y="'+(H-MB+20)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+y+'</text>'}
+  g+='<text x="'+ML+'" y="'+(H-MB+20)+'" text-anchor="start" font-size="12" fill="var(--muted)">1971</text><text x="'+(W-MR)+'" y="'+(H-MB+20)+'" text-anchor="end" font-size="12" fill="var(--muted)">2024</text>';
+  var d='';for(y=Y0;y<=Y1;y++){d+=(y===Y0?'M':'L')+X(y).toFixed(1)+','+Yv(val(y)).toFixed(1)}
+  g+='<path d="'+d+'" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+  if(o.hi){var h=o.hi;
+    if(h.a!=null){var dd='';for(var yy=h.a;yy<=h.b;yy++){dd+=(yy===h.a?'M':'L')+X(yy).toFixed(1)+','+Yv(val(yy)).toFixed(1)}
+      g+='<rect x="'+X(h.a)+'" y="'+MT+'" width="'+(X(h.b)-X(h.a))+'" height="'+(H-MT-MB)+'" fill="var(--peak)" opacity=".16"/>';
+      g+='<path d="'+dd+'" fill="none" stroke="var(--peak)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
+      g+='<circle cx="'+X(h.a)+'" cy="'+Yv(val(h.a))+'" r="4" fill="var(--peak)"/><circle cx="'+X(h.b)+'" cy="'+Yv(val(h.b))+'" r="4" fill="var(--peak)"/>';}
+    else{var cx=X(h.p),cy=Yv(val(h.p));g+='<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="none" stroke="var(--peak)" stroke-width="4"/><circle cx="'+cx+'" cy="'+cy+'" r="4" fill="var(--peak)"/>';}}
+  if(o.keys){KEY.forEach(function(k){if(S.level===1&&!k.major)return;var cx=X(k.y),cy=Yv(val(k.y));
+    g+='<circle cx="'+cx+'" cy="'+cy+'" r="8" fill="none" stroke="'+(k.t==='P'?'var(--peak)':'var(--trough)')+'" stroke-width="2" stroke-dasharray="3 2"/>';
+    g+='<text x="'+cx+'" y="'+(k.t==='P'?cy-14:cy+26)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">'+k.y+'</text>';});}
+  if(o.marks){Object.keys(o.marks).forEach(function(ys){var yv=+ys,t=o.marks[ys],cx=X(yv),cy=Yv(val(yv));
+    if(t==='P')g+='<polygon points="'+cx+','+(cy-18)+' '+(cx-7)+','+(cy-6)+' '+(cx+7)+','+(cy-6)+'" fill="var(--peak)" stroke="var(--card)" stroke-width="1.5"/>';
+    else g+='<polygon points="'+cx+','+(cy+18)+' '+(cx-7)+','+(cy+6)+' '+(cx+7)+','+(cy+6)+'" fill="var(--trough)" stroke="var(--card)" stroke-width="1.5"/>';
+    g+='<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="'+(t==='P'?'var(--peak)':'var(--trough)')+'"/>';});}
+  return g;
+}
+function draw(svg,o){svg.innerHTML=chartStatic(o)+'<g class="ov" pointer-events="none"></g>'}
+function overlay(svg,y){var ov=svg.querySelector('.ov');if(!ov)return;
+  if(y==null){ov.innerHTML='';return}
+  var cx=X(y),cy=Yv(val(y)),txt=y+'  ·  '+val(y).toFixed(1)+'%',right=cx>W-170,tx=right?cx-12:cx+12;
+  ov.innerHTML='<line x1="'+cx+'" x2="'+cx+'" y1="'+MT+'" y2="'+(H-MB)+'" stroke="var(--muted)" stroke-dasharray="4 3"/><circle cx="'+cx+'" cy="'+cy+'" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>'+
+  '<rect x="'+(right?tx-96:tx-4)+'" y="'+(H-MB-28)+'" width="100" height="22" rx="4" fill="var(--ink)"/><text x="'+(right?tx-46:tx+46)+'" y="'+(H-MB-13)+'" text-anchor="middle" font-size="12" fill="var(--card)" font-weight="700">'+txt+'</text>';}
+function yearAt(svg,e){var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;return Math.max(Y0,Math.min(Y1,Math.round(Y0+(x-ML)/(W-ML-MR)*(Y1-Y0))))}
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function loadQ(){var q=QS[S.qi];S.answered=false;
+  $('r2count').textContent='Question '+(S.qi+1)+' of '+QS.length+'   Score: '+S.r2;
+  $('r2q').textContent=q.q;draw($('ch2'),{hi:q.hi});$('r2fb').innerHTML='';$('next2').hidden=true;
+  Array.prototype.forEach.call($('r2opts').children,function(b){b.disabled=false;b.style.borderColor='';b.style.background=''})}
+$('r2opts').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||S.answered)return;S.answered=true;
+  var q=QS[S.qi],ok=b.getAttribute('data-a')===q.ans;if(ok)S.r2+=10;
+  Array.prototype.forEach.call($('r2opts').children,function(x){x.disabled=true;if(x.getAttribute('data-a')===q.ans){x.style.borderColor='var(--exp)';x.style.background='var(--soft)'}});
+  if(!ok){b.style.borderColor='var(--rec)'}
+  $('r2fb').innerHTML='<p style="font-weight:700;color:'+(ok?'var(--exp)':'var(--rec)')+'">'+(ok?'Correct, +10':'Not quite. The answer is '+q.ans+'.')+'</p><p class="muted">'+esc(q.why)+'</p>';
+  $('r2count').textContent='Question '+(S.qi+1)+' of '+QS.length+'   Score: '+S.r2;
+  $('next2').hidden=false;$('next2').textContent=S.qi===QS.length-1?'Go to round 2':'Next'});
+$('next2').onclick=function(){if(S.qi<QS.length-1){S.qi++;loadQ()}else{S.ci=0;S.r3=0;show('s-r3');loadC()}};
+
+var CASES=[
+{hi:{p:1973},tag:'Oil',ev:'1973',q:'1973: growth peaked near 77%, the highest point of the curve. What drove it?',
+ ans:'Oil prices jumped after the 1973 embargo and oil revenue surged',
+ bad:['A global banking crisis and a property bust','Lockdowns that stopped travel and trade','Oil prices collapsed after producers pumped more'],
+ hint:'Think of the first big oil shock of the 1970s.',
+ why:'In October 1973 Arab oil producers imposed an embargo and oil prices rose sharply. The UAE was a new federation (formed in 1971) and an oil exporter, so income and output jumped. Early national statistics are rough, so treat the 77% as a reported figure.'},
+{hi:{p:1980},tag:'Oil',ev:'1980',q:'1980: growth peaked near 24%. What drove it?',
+ ans:'Oil prices hit records after the Iranian revolution and the start of the Iran-Iraq war',
+ bad:['A global banking crisis and a property bust','The 1997 to 98 Asian financial crisis','A world Expo opened in Dubai'],
+ hint:'Two events in the Gulf region in 1979 and 1980 made oil supply uncertain.',
+ why:'Supply fears after the 1979 Iranian revolution and the start of the Iran-Iraq war in 1980 pushed oil prices to peaks around 1980, which lifted export income across the Gulf.'},
+{hi:{a:1981,b:1983},tag:'Oil',ev:'1982 to 83',q:'1982 and 1983: growth fell below zero. What drove it?',
+ ans:'An oil glut: weak demand, and producers cut output to defend prices',
+ bad:['Lockdowns that stopped travel and trade','A property bust in Dubai after a credit crunch','Oil prices doubled after an embargo'],
+ hint:'Prices were drifting down from the early 1980s peak.',
+ why:'World demand weakened and supply from outside OPEC grew. OPEC members, including the UAE, cut output to hold prices up, so oil income fell and real GDP shrank.'},
+{hi:{p:1986},tag:'Oil',ev:'1986',q:'1986: growth hit about -15%, the lowest point of the curve. What drove it?',
+ ans:'Oil prices collapsed after producers stopped defending them and pumped more',
+ bad:['The global financial crisis','COVID-19 lockdowns','A world Expo opened in Dubai'],
+ hint:'Producers stopped cutting output to prop up the price.',
+ why:'In 1986 Saudi Arabia and others raised output after years of defending prices, and prices fell by more than half. An economy that leaned on oil lost income quickly.'},
+{hi:{p:2009},tag:'Global',ev:'2009',q:'2009: growth fell to about -5%. What drove it?',
+ ans:'The global financial crisis and the bust in Dubai\'s property market',
+ bad:['The 1997 Asian financial crisis','COVID-19 lockdowns','A new tax on goods and services'],
+ hint:'Credit tightened across the world, and a Gulf property boom ended.',
+ why:'Credit tightened worldwide in 2008 and 2009, Dubai\'s property prices fell, and Dubai World asked creditors for a debt standstill in November 2009. Oil prices also fell.'},
+{hi:{p:2020},tag:'Global',ev:'2020',q:'2020: growth fell to about -5%. What drove it?',
+ ans:'COVID-19 lockdowns, with travel and trade halted and oil prices crashing',
+ bad:['The global financial crisis','Oil prices jumped after an embargo','A property bust after a credit crunch in 2008'],
+ hint:'Flights stopped, and Expo 2020 was postponed by a year.',
+ why:'Lockdowns halted travel, tourism and trade, Expo 2020 Dubai was postponed, and oil prices crashed in spring 2020.'},
+{hi:{p:2022},tag:'Rebound',ev:'2022',q:'2022: growth rebounded to about 8%. What drove it?',
+ ans:'Reopening after COVID-19, higher oil prices and Expo 2020 Dubai',
+ bad:['An embargo that cut oil exports','The 1986 oil price collapse','A global banking crisis'],
+ hint:'This is the recovery from the shock two years earlier.',
+ why:'Borders and businesses reopened, oil prices rose strongly in 2022, and Expo 2020 Dubai ran from October 2021 to March 2022.'}
+];
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function loadC(){var c=CASES[S.ci];S.cdone=false;S.hinted=false;
+  $('r3count').textContent='Case '+(S.ci+1)+' of '+CASES.length+'   Score: '+S.r3;
+  $('r3q').textContent=c.q;draw($('ch3'),{hi:c.hi});$('r3fb').innerHTML='';$('next3').hidden=true;
+  var hb=$('hint3');hb.disabled=false;hb.textContent='Use a hint (costs 4 points)';
+  var box=$('r3opts');box.innerHTML='';
+  shuffle([c.ans].concat(c.bad)).forEach(function(t){var b=document.createElement('button');b.type='button';b.className='btn';b.style.textAlign='left';b.style.width='100%';b.textContent=t;b.setAttribute('data-c',t===c.ans?'1':'0');box.appendChild(b)})}
+$('hint3').onclick=function(){if(S.cdone||S.hinted)return;S.hinted=true;this.disabled=true;
+  $('r3fb').innerHTML='<p class="rule"><b>Hint:</b> '+esc(CASES[S.ci].hint)+'</p>'};
+$('r3opts').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||S.cdone)return;S.cdone=true;
+  var c=CASES[S.ci],ok=b.getAttribute('data-c')==='1',p=ok?(S.hinted?6:10):0;S.r3+=p;S.cres[S.ci]=ok;
+  Array.prototype.forEach.call($('r3opts').children,function(x){x.disabled=true;if(x.getAttribute('data-c')==='1'){x.style.borderColor='var(--exp)';x.style.background='var(--soft)'}});
+  if(!ok)b.style.borderColor='var(--rec)';$('hint3').disabled=true;
+  $('r3fb').innerHTML='<p style="font-weight:700;color:'+(ok?'var(--exp)':'var(--rec)')+'">'+(ok?'Correct, +'+p+(S.hinted?' (hint used)':''):'Not quite. The cause was: '+esc(c.ans)+'.')+'</p><p class="muted">'+esc(c.why)+'</p>';
+  $('r3count').textContent='Case '+(S.ci+1)+' of '+CASES.length+'   Score: '+S.r3;
+  $('next3').hidden=false;$('next3').textContent=S.ci===CASES.length-1?'See my result':'Next case'});
+$('next3').onclick=function(){if(S.ci<CASES.length-1){S.ci++;loadC()}else finish()};
+
+function finish(){var m2=QS.length*10,m3=CASES.length*10,max=m2+m3,tot=S.r2+S.r3,pc=Math.round(tot/max*100);
+  $('bigscore').textContent=tot+' / '+max;
+  $('rank').textContent=pc>=90?'Cycle Analyst':pc>=70?'Cycle Spotter':pc>=40?'Chart Reader':'Keep watching the curve';
+  $('breakdown').textContent='Round 1: '+S.r2+' / '+m2+'.  Round 2: '+S.r3+' / '+m3+'.  '+pc+'%.';
+  var rc='<h3>Case file: what moved the curve</h3>';
+  CASES.forEach(function(c,i){var col=S.cres[i]?'var(--exp)':'var(--rec)';
+    rc+='<div style="border:1px solid var(--line);border-left:5px solid '+col+';border-radius:8px;padding:8px 12px"><b>'+esc(c.ev)+'</b> <span class="muted">('+(c.tag==='Oil'?'oil prices':c.tag==='Global'?'global shock':'rebound')+')</span><br><span class="muted">'+esc(c.ans)+'</span></div>'});
+  $('recap').innerHTML=rc;
+  var nm=S.name?S.name+' | ':'';
+  $('restext').value='Spot the Cycle | '+nm+'Round 1: '+S.r2+'/'+m2+' | Round 2: '+S.r3+'/'+m3+' | Total: '+tot+'/'+max+' ('+pc+'%)';
+  show('s-end')}
+$('copy').onclick=function(){var t=$('restext');t.select();var done=function(){$('copied').textContent='Copied. Paste it into a message to your trainer.'};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(done,function(){document.execCommand('copy');done()})}else{document.execCommand('copy');done()}}
+  catch(err){$('copied').textContent='Select the text above and copy it.'}};
+$('again').onclick=function(){S.cres=[];$('copied').textContent='';show('s-intro')};
+$('go').onclick=function(){S.name=$('pname').value.trim();S.cres=[];S.qi=0;S.r2=0;show('s-r2');loadQ()};
+})();
+</script>
+</body>
+</html>

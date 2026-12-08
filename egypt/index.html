@@ -1,1 +1,281 @@
-<!DOCTYPE html><title>Egypt</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spot the Cycle Egypt</title>
+<meta name="claude:search" content="A training game on the business cycle using Egypt's annual real GDP growth from 1961 to 2025. Players name the phase of highlighted parts of the curve (expansion, peak, recession, trough or depression), then pick the cause of each big swing, such as wars, the oil boom, reforms or the 2011 revolution, with optional hints. It scores each round and ends with a case file. Also called an Egypt economy quiz.">
+<style>
+:root{
+  --bg:#f3f5f7;--card:#ffffff;--ink:#14213d;--muted:#5b6678;--line:#d8dee6;
+  --exp:#0b8f7b;--rec:#d1495b;--slow:#d9822b;--peak:#b87a00;--trough:#2b59c3;--btn:#14213d;--btnink:#ffffff;--soft:#eaeef3;
+  /* layout: one centered column, the growth curve is the hero, controls above it and results below it */
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1624;--card:#17202f;--ink:#e8edf5;--muted:#9aa7bb;--line:#2a364a;
+  --exp:#2cc6ad;--rec:#f0707f;--slow:#f0a252;--peak:#f0b73a;--trough:#7fa2ff;--btn:#e8edf5;--btnink:#0f1624;--soft:#212c3f;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1624;--card:#17202f;--ink:#e8edf5;--muted:#9aa7bb;--line:#2a364a;
+  --exp:#2cc6ad;--rec:#f0707f;--slow:#f0a252;--peak:#f0b73a;--trough:#7fa2ff;--btn:#e8edf5;--btnink:#0f1624;--soft:#212c3f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3{text-wrap:balance;line-height:1.2;margin:0}
+h1{font:700 clamp(1.7rem,4vw,2.4rem)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.01em}
+h2{font-size:1.2rem}
+p{margin:0}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.muted{color:var(--muted)}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--trough);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rule{border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:10px 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:6px">
+<h1>Spot the Cycle</h1>
+<p class="muted">Annual real GDP growth of Egypt, 1961 to 2025. Name the phases, then find the causes.</p>
+</header>
+
+<section id="s-intro" class="card" style="display:flex;flex-direction:column;gap:16px">
+<style>
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.ph{border:1px solid var(--line);border-left-width:5px;border-radius:8px;padding:10px 12px;background:var(--soft)}
+.ph b{display:block}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:200px}
+.fld input[type=text]{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.lv{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;flex:1;min-width:230px}
+.lv input{margin-top:4px}
+.lv:has(input:checked){border-color:var(--ink);background:var(--soft)}
+</style>
+<h2>Five ways to read the growth curve</h2>
+<div class="phases">
+<div class="ph" style="border-left-color:var(--exp)"><b>Expansion</b><span class="muted">The curve climbs: growth is speeding up.</span></div>
+<div class="ph" style="border-left-color:var(--peak)"><b>Peak</b><span class="muted">The top of a wave: the highest growth before it falls.</span></div>
+<div class="ph" style="border-left-color:var(--slow)"><b>Recession</b><span class="muted">The curve falls but stays above zero: growth is slowing.</span></div>
+<div class="ph" style="border-left-color:var(--trough)"><b>Trough</b><span class="muted">The bottom of a wave: the lowest growth before it rises.</span></div>
+<div class="ph" style="border-left-color:var(--rec)"><b>Depression</b><span class="muted">A stretch of the curve below zero: the economy is shrinking.</span></div>
+</div>
+<p class="muted">These are the rules of this game, read from the growth rate. Textbooks define a depression as a much longer and deeper slump, so use the rules above when you answer. Egypt's curve is below zero in only one year, so no stretch of it counts as a depression.</p>
+<p class="muted">Two rounds: name the phase of highlighted parts of the curve, then work out what caused the big swings. Years are Egypt's fiscal years ending in June, so 2011 means July 2010 to June 2011. Data: World Bank real GDP growth, 1961 to 2025.</p>
+<div class="row" style="align-items:flex-end;gap:16px">
+<label class="fld" for="pname"><span><b>Your name</b> <span class="muted">(optional)</span></span><input id="pname" type="text" maxlength="40" autocomplete="off"></label>
+</div>
+
+<div><button class="btn primary" id="go" type="button">Start the game</button></div>
+</section>
+
+<section id="s-r2" class="card" hidden style="display:none;flex-direction:column;gap:12px">
+<div class="row" style="justify-content:space-between">
+<h2>Round 1: name the phase</h2>
+<span class="muted" id="r2count"></span>
+</div>
+<div class="rule muted" style="font-size:.9rem">Rules: expansion = curve climbing. Recession = curve falling but above zero. Depression = a stretch of the curve below zero. A single highlighted point is always a peak or a trough.</div>
+<p id="r2q" style="font-weight:600"></p>
+<figure style="margin:0"><svg id="ch2" viewBox="0 0 900 400" role="img" aria-label="Line chart of Egypt real GDP growth with one part highlighted" style="width:100%;height:auto;display:block"></svg></figure>
+<div class="row" id="r2opts" role="group" aria-label="Phase choices">
+<button class="btn" data-a="Expansion" type="button">Expansion</button>
+<button class="btn" data-a="Peak" type="button">Peak</button>
+<button class="btn" data-a="Recession" type="button">Recession</button>
+<button class="btn" data-a="Trough" type="button">Trough</button>
+<button class="btn" data-a="Depression" type="button">Depression</button>
+</div>
+<div id="r2fb" aria-live="polite" style="min-height:3.2em"></div>
+<div><button class="btn primary" id="next2" type="button" hidden>Next</button></div>
+</section>
+
+<section id="s-r3" class="card" hidden style="display:none;flex-direction:column;gap:12px">
+<div class="row" style="justify-content:space-between">
+<h2>Round 2: find the cause</h2>
+<span class="muted" id="r3count"></span>
+</div>
+<p id="r3q" style="font-weight:600"></p>
+<figure style="margin:0"><svg id="ch3" viewBox="0 0 900 400" role="img" aria-label="Line chart of Egypt real GDP growth with one swing highlighted" style="width:100%;height:auto;display:block"></svg></figure>
+<div id="r3opts" role="group" aria-label="Possible causes" style="display:flex;flex-direction:column;gap:8px"></div>
+<div class="row"><button class="btn" id="hint3" type="button">Use a hint (costs 4 points)</button></div>
+<div id="r3fb" aria-live="polite" style="min-height:3.2em"></div>
+<div><button class="btn primary" id="next3" type="button" hidden>Next case</button></div>
+</section>
+
+<section id="s-end" class="card" hidden style="display:none;flex-direction:column;gap:14px">
+<h2>Your result</h2>
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:baseline">
+<span id="bigscore" style="font:700 3rem/1 Georgia,serif;font-variant-numeric:tabular-nums"></span>
+<span id="rank" style="font-weight:700;font-size:1.15rem"></span>
+</div>
+<p class="muted" id="breakdown"></p>
+<div id="recap" style="display:flex;flex-direction:column;gap:6px"></div>
+<div class="row"><button class="btn primary" id="copy" type="button">Copy my result</button><button class="btn" id="again" type="button">Play again</button><span id="copied" class="muted" aria-live="polite"></span></div>
+<textarea id="restext" readonly rows="3" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)"></textarea>
+<h3>Debrief questions</h3>
+<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
+<li>Egypt's growth almost never goes below zero. What cushions it, and why does it still dip to 1 or 2 percent in bad years?</li>
+<li>Which of the eight swings came from outside Egypt, and which came from inside?</li>
+<li>Egypt's population grows by about 2% a year. What does growth of 2 to 3% mean for income per person?</li>
+<li>Growth that falls from 13% to 4.5% is still growth. Is it a recession? Does your own definition agree with the rules of this game?</li>
+</ol>
+</section>
+</div>
+
+<script>
+(function(){
+var GL=[5.2, 3.8, 10.5, 11.5, 4.9, 5.0, 0.8, -1.6, 5.3, 5.6, 4.0, 3.1, 3.5, 1.5, 9.0, 13.3, 9.0, 8.6, 4.6, 10.0, 7.3, 9.9, 5.1, 9.7, 5.8, 4.7, 3.8, 5.5, 4.9, 5.7, 1.1, 4.5, 2.9, 4.0, 4.6, 5.0, 5.5, 5.6, 6.1, 6.4, 3.5, 2.4, 3.2, 4.1, 4.5, 6.8, 7.1, 7.2, 4.7, 5.1, 1.8, 2.2, 2.2, 2.9, 4.4, 4.3, 4.2, 5.3, 5.6, 3.5, 3.3, 6.6, 3.8, 2.4, 4.4];
+var G={};for(var i=0;i<GL.length;i++)G[1961+i]=GL[i];
+var Y0=1961,Y1=2025,W=900,H=400,ML=58,MR=16,MT=30,MB=34,VMIN=-5,VMAX=16;
+function X(y){return ML+(y-Y0)/(Y1-Y0)*(W-ML-MR)}
+function Yv(v){return H-MB-(v-VMIN)/(VMAX-VMIN)*(H-MT-MB)}
+function val(y){return G[y]}
+var KEY=[];
+var QS=[
+{hi:{a:1968,b:1970},ans:'Expansion',q:'What phase is the highlighted stretch, 1968 to 1970?',why:'Growth climbed from -1.6% to 5.3% to 5.6%. A climbing curve is an expansion.'},
+{hi:{p:1976},ans:'Peak',q:'What is the highlighted point, 1976?',why:'It is the top of the wave, about 13%. Growth falls after it.'},
+{hi:{a:1976,b:1979},ans:'Recession',q:'What phase is the highlighted stretch, 1976 to 1979?',why:'Growth fell from 13.3% to 9.0%, then 8.6%, then 4.5%. Slowing but still above zero: a recession in this game.'},
+{hi:{p:1974},ans:'Trough',q:'What is the highlighted point, 1974?',why:'It is the bottom of the wave, about 1.6%. Growth jumps after it.'},
+{hi:{p:1968},ans:'Trough',q:'What is the highlighted point, 1968?',why:'It is the bottom of the wave, about -1.6%. Growth is below zero here, but a single point is always a peak or a trough. A depression needs a stretch of the curve below zero, and Egypt has none.'},
+{hi:{a:1974,b:1976},ans:'Expansion',q:'What phase is the highlighted stretch, 1974 to 1976?',why:'Growth climbed from 1.6% to 8.9% to 13.3%.'},
+{hi:{a:1990,b:1991},ans:'Recession',q:'What phase is the highlighted stretch, 1990 to 1991?',why:'Growth fell from 5.7% to 1.1%. Still positive but slowing: a recession in this game.'},
+{hi:{p:2011},ans:'Trough',q:'What is the highlighted point, 2011?',why:'It is the bottom of the wave, about 1.8%. Growth rises after it.'},
+{hi:{a:2013,b:2015},ans:'Expansion',q:'What phase is the highlighted stretch, 2013 to 2015?',why:'Growth climbed from 2.2% to 2.9% to 4.4%.'},
+{hi:{a:2022,b:2024},ans:'Recession',q:'What phase is the highlighted stretch, 2022 to 2024?',why:'Growth fell from 6.6% to 3.8% to 2.4%. Slowing but still above zero: a recession in this game.'}
+];
+var S={level:1,tool:'P',marks:{},order:[],checked:false,r1:0,r1max:0,r2:0,qi:0,answered:false,name:'',r3:0,ci:0,cdone:false,hinted:false,cres:[]};
+function $(i){return document.getElementById(i)}
+function show(id){['s-intro','s-r2','s-r3','s-end'].forEach(function(s){var e=$(s);var on=s===id;e.hidden=!on;e.style.display=on?'flex':'none'});window.scrollTo(0,0)}
+
+function chartStatic(o){
+  o=o||{};var g='',v,y;
+  g+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="var(--card)"/>';
+  if(o.shade){
+    var pts=[{y:Y0,t:'T'}].concat(KEY.map(function(k){return {y:k.y,t:k.t}})).concat([{y:Y1,t:'P'}]);
+    for(var i=0;i<pts.length-1;i++){var a=pts[i],b=pts[i+1];var fall=(a.t==='P');
+      g+='<rect x="'+X(a.y)+'" y="'+MT+'" width="'+(X(b.y)-X(a.y))+'" height="'+(H-MT-MB)+'" fill="'+(fall?'var(--slow)':'var(--exp)')+'" opacity=".13"/>';}
+    for(y=Y0;y<=Y1;y++){if(G[y]<0){g+='<rect x="'+(X(y)-(X(y+1)-X(y))/2)+'" y="'+MT+'" width="'+(X(y+1)-X(y))+'" height="'+(H-MT-MB)+'" fill="var(--rec)" opacity=".2"/>'}}}
+  for(v=-5;v<=15;v+=5){g+='<line x1="'+ML+'" x2="'+(W-MR)+'" y1="'+Yv(v)+'" y2="'+Yv(v)+'" stroke="'+(v===0?'var(--muted)':'var(--line)')+'" stroke-width="'+(v===0?1.6:1)+'"/><text x="'+(ML-8)+'" y="'+(Yv(v)+4)+'" text-anchor="end" font-size="12" fill="var(--muted)">'+v+'%</text>'}
+  for(y=1970;y<=2020;y+=10){g+='<line x1="'+X(y)+'" x2="'+X(y)+'" y1="'+(H-MB)+'" y2="'+(H-MB+5)+'" stroke="var(--muted)"/><text x="'+X(y)+'" y="'+(H-MB+20)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+y+'</text>'}
+  g+='<text x="'+ML+'" y="'+(H-MB+20)+'" text-anchor="start" font-size="12" fill="var(--muted)">1961</text><text x="'+(W-MR)+'" y="'+(H-MB+20)+'" text-anchor="end" font-size="12" fill="var(--muted)">2025</text>';
+  var d='';for(y=Y0;y<=Y1;y++){d+=(y===Y0?'M':'L')+X(y).toFixed(1)+','+Yv(val(y)).toFixed(1)}
+  g+='<path d="'+d+'" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+  if(o.hi){var h=o.hi;
+    if(h.a!=null){var dd='';for(var yy=h.a;yy<=h.b;yy++){dd+=(yy===h.a?'M':'L')+X(yy).toFixed(1)+','+Yv(val(yy)).toFixed(1)}
+      var hw=h.a===h.b?(X(h.a+1)-X(h.a))/2:0;g+='<rect x="'+(X(h.a)-hw)+'" y="'+MT+'" width="'+(X(h.b)-X(h.a)+2*hw)+'" height="'+(H-MT-MB)+'" fill="var(--peak)" opacity=".16"/>';
+      g+='<path d="'+dd+'" fill="none" stroke="var(--peak)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
+      g+='<circle cx="'+X(h.a)+'" cy="'+Yv(val(h.a))+'" r="4" fill="var(--peak)"/><circle cx="'+X(h.b)+'" cy="'+Yv(val(h.b))+'" r="4" fill="var(--peak)"/>';}
+    else{var cx=X(h.p),cy=Yv(val(h.p));g+='<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="none" stroke="var(--peak)" stroke-width="4"/><circle cx="'+cx+'" cy="'+cy+'" r="4" fill="var(--peak)"/>';}}
+  if(o.keys){KEY.forEach(function(k){if(S.level===1&&!k.major)return;var cx=X(k.y),cy=Yv(val(k.y));
+    g+='<circle cx="'+cx+'" cy="'+cy+'" r="8" fill="none" stroke="'+(k.t==='P'?'var(--peak)':'var(--trough)')+'" stroke-width="2" stroke-dasharray="3 2"/>';
+    g+='<text x="'+cx+'" y="'+(k.t==='P'?cy-14:cy+26)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">'+k.y+'</text>';});}
+  if(o.marks){Object.keys(o.marks).forEach(function(ys){var yv=+ys,t=o.marks[ys],cx=X(yv),cy=Yv(val(yv));
+    if(t==='P')g+='<polygon points="'+cx+','+(cy-18)+' '+(cx-7)+','+(cy-6)+' '+(cx+7)+','+(cy-6)+'" fill="var(--peak)" stroke="var(--card)" stroke-width="1.5"/>';
+    else g+='<polygon points="'+cx+','+(cy+18)+' '+(cx-7)+','+(cy+6)+' '+(cx+7)+','+(cy+6)+'" fill="var(--trough)" stroke="var(--card)" stroke-width="1.5"/>';
+    g+='<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="'+(t==='P'?'var(--peak)':'var(--trough)')+'"/>';});}
+  return g;
+}
+function draw(svg,o){svg.innerHTML=chartStatic(o)+'<g class="ov" pointer-events="none"></g>'}
+function overlay(svg,y){var ov=svg.querySelector('.ov');if(!ov)return;
+  if(y==null){ov.innerHTML='';return}
+  var cx=X(y),cy=Yv(val(y)),txt=y+'  ·  '+val(y).toFixed(1)+'%',right=cx>W-170,tx=right?cx-12:cx+12;
+  ov.innerHTML='<line x1="'+cx+'" x2="'+cx+'" y1="'+MT+'" y2="'+(H-MB)+'" stroke="var(--muted)" stroke-dasharray="4 3"/><circle cx="'+cx+'" cy="'+cy+'" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>'+
+  '<rect x="'+(right?tx-96:tx-4)+'" y="'+(H-MB-28)+'" width="100" height="22" rx="4" fill="var(--ink)"/><text x="'+(right?tx-46:tx+46)+'" y="'+(H-MB-13)+'" text-anchor="middle" font-size="12" fill="var(--card)" font-weight="700">'+txt+'</text>';}
+function yearAt(svg,e){var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;return Math.max(Y0,Math.min(Y1,Math.round(Y0+(x-ML)/(W-ML-MR)*(Y1-Y0))))}
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function loadQ(){var q=QS[S.qi];S.answered=false;
+  $('r2count').textContent='Question '+(S.qi+1)+' of '+QS.length+'   Score: '+S.r2;
+  $('r2q').textContent=q.q;draw($('ch2'),{hi:q.hi});$('r2fb').innerHTML='';$('next2').hidden=true;
+  Array.prototype.forEach.call($('r2opts').children,function(b){b.disabled=false;b.style.borderColor='';b.style.background=''})}
+$('r2opts').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||S.answered)return;S.answered=true;
+  var q=QS[S.qi],ok=b.getAttribute('data-a')===q.ans;if(ok)S.r2+=10;
+  Array.prototype.forEach.call($('r2opts').children,function(x){x.disabled=true;if(x.getAttribute('data-a')===q.ans){x.style.borderColor='var(--exp)';x.style.background='var(--soft)'}});
+  if(!ok){b.style.borderColor='var(--rec)'}
+  $('r2fb').innerHTML='<p style="font-weight:700;color:'+(ok?'var(--exp)':'var(--rec)')+'">'+(ok?'Correct, +10':'Not quite. The answer is '+q.ans+'.')+'</p><p class="muted">'+esc(q.why)+'</p>';
+  $('r2count').textContent='Question '+(S.qi+1)+' of '+QS.length+'   Score: '+S.r2;
+  $('next2').hidden=false;$('next2').textContent=S.qi===QS.length-1?'Go to round 2':'Next'});
+$('next2').onclick=function(){if(S.qi<QS.length-1){S.qi++;loadQ()}else{S.ci=0;S.r3=0;show('s-r3');loadC()}};
+
+var CASES=[
+{hi:{p:1968},lab:'war',ev:'1968',q:'1968: growth fell to about -1.6%, the only year below zero. What drove it?',
+ ans:'The 1967 war with Israel, which closed the Suez Canal and cut canal, oil and tourism income',
+ bad:['A global banking crisis and a property bust','The float of the pound','COVID-19 lockdowns'],
+ hint:'A conflict in June 1967 closed Egypt\'s most famous waterway.',
+ why:'After the June 1967 war the Suez Canal was closed, and it stayed closed until 1975. Egypt also lost the Sinai oil fields and tourism fell, so output shrank.'},
+{hi:{p:1976},lab:'reopening and open door',ev:'1976',q:'1976: growth peaked near 13%, the highest point of the curve. What drove it?',
+ ans:'The Suez Canal reopened, oil exports grew, and Arab aid and the open-door policy brought money in',
+ bad:['The float of the pound in 2016','COVID-19 lockdowns','The Gulf War'],
+ hint:'The canal was open again and a new economic policy invited investment.',
+ why:'The canal reopened in 1975, oil from the Gulf of Suez began to flow, Arab aid and remittances rose, and the open-door policy (Infitah) from 1974 invited foreign and private investment.'},
+{hi:{p:1980},lab:'oil boom',ev:'1980',q:'1980: growth reached 10% as oil prices peaked. What drove it?',
+ ans:'High oil prices, and booming canal tolls, tourism and workers\' remittances',
+ bad:['A global banking crisis and a property bust','The 1991 Gulf War','COVID-19 lockdowns'],
+ hint:'Egypt earns hard currency from oil, a canal, tourists and workers abroad.',
+ why:'High oil prices lifted export income, and Suez Canal tolls, tourism and remittances from Egyptians working in the Gulf all grew.'},
+{hi:{p:1987},lab:'oil price collapse',ev:'1987',q:'1987: growth slowed to 3.8% after the boom years. What drove it?',
+ ans:'Oil prices collapsed in 1986, cutting oil income and Gulf remittances, and debt piled up',
+ bad:['The 2011 revolution','COVID-19 lockdowns','A global banking crisis'],
+ hint:'The same price collapse that hit the Gulf oil producers in 1986.',
+ why:'The 1986 oil price collapse cut Egypt\'s oil revenue and the incomes of Egyptians working in the Gulf, and foreign debt had built up in the boom years. The slowdown was sharp, but growth stayed positive.'},
+{hi:{p:1991},lab:'Gulf War and reform',ev:'1991',q:'1991: growth fell to 1.1%. What drove it?',
+ ans:'The Gulf War shock, and the start of an IMF-backed reform program',
+ bad:['The float of the pound in 2016','A global banking crisis and a property bust','Oil prices jumped after an embargo'],
+ hint:'Many Egyptians working in Kuwait and Iraq came home, and a reform deal with the IMF began.',
+ why:'The 1990 to 91 Gulf crisis sent workers home and hit tourism and remittances. In 1991 Egypt began an IMF-backed program of stabilization and reform, with large debt relief from creditors.'},
+{hi:{p:2011},lab:'revolution',ev:'2011',q:'2011: growth fell to 1.8%. What drove it?',
+ ans:'The January 2011 revolution: tourism and investment dried up',
+ bad:['The 1986 oil price collapse','COVID-19 lockdowns','The 1967 war'],
+ hint:'A political upheaval that began in January 2011.',
+ why:'Months of unrest and uncertainty emptied hotels and froze investment. Egypt\'s fiscal year runs July to June, so the year labelled 2011 covers the revolution.'},
+{hi:{p:2022},lab:'rebound',ev:'2022',q:'2022: growth rebounded to 6.6%. What drove it?',
+ ans:'Reopening after COVID-19, with tourism recovering and the energy sector growing',
+ bad:['The 2011 revolution','A global banking crisis','The 1967 war'],
+ hint:'This is the recovery year after the pandemic.',
+ why:'Reopening brought tourists back, and the energy sector, including natural gas, grew. The year labelled 2022 runs from July 2021 to June 2022.'},
+{hi:{p:2024},lab:'Red Sea and tight policy',ev:'2024',q:'2024: growth slowed to 2.4%. What drove it?',
+ ans:'Red Sea attacks cut Suez Canal revenue, and tight government policy slowed spending',
+ bad:['The 1967 war closed the canal again','COVID-19 lockdowns','The 2011 revolution'],
+ hint:'Ships avoided the Suez route after attacks in the Red Sea.',
+ why:'The planning ministry said Suez Canal revenue fell from about $8.8 billion to $6.6 billion after the Houthi attacks in the Red Sea, and contractionary government policy also slowed growth.'}
+];
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function loadC(){var c=CASES[S.ci];S.cdone=false;S.hinted=false;
+  $('r3count').textContent='Case '+(S.ci+1)+' of '+CASES.length+'   Score: '+S.r3;
+  $('r3q').textContent=c.q;draw($('ch3'),{hi:c.hi});$('r3fb').innerHTML='';$('next3').hidden=true;
+  var hb=$('hint3');hb.disabled=false;hb.textContent='Use a hint (costs 4 points)';
+  var box=$('r3opts');box.innerHTML='';
+  shuffle([c.ans].concat(c.bad)).forEach(function(t){var b=document.createElement('button');b.type='button';b.className='btn';b.style.textAlign='left';b.style.width='100%';b.textContent=t;b.setAttribute('data-c',t===c.ans?'1':'0');box.appendChild(b)})}
+$('hint3').onclick=function(){if(S.cdone||S.hinted)return;S.hinted=true;this.disabled=true;
+  $('r3fb').innerHTML='<p class="rule"><b>Hint:</b> '+esc(CASES[S.ci].hint)+'</p>'};
+$('r3opts').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||S.cdone)return;S.cdone=true;
+  var c=CASES[S.ci],ok=b.getAttribute('data-c')==='1',p=ok?(S.hinted?6:10):0;S.r3+=p;S.cres[S.ci]=ok;
+  Array.prototype.forEach.call($('r3opts').children,function(x){x.disabled=true;if(x.getAttribute('data-c')==='1'){x.style.borderColor='var(--exp)';x.style.background='var(--soft)'}});
+  if(!ok)b.style.borderColor='var(--rec)';$('hint3').disabled=true;
+  $('r3fb').innerHTML='<p style="font-weight:700;color:'+(ok?'var(--exp)':'var(--rec)')+'">'+(ok?'Correct, +'+p+(S.hinted?' (hint used)':''):'Not quite. The cause was: '+esc(c.ans)+'.')+'</p><p class="muted">'+esc(c.why)+'</p>';
+  $('r3count').textContent='Case '+(S.ci+1)+' of '+CASES.length+'   Score: '+S.r3;
+  $('next3').hidden=false;$('next3').textContent=S.ci===CASES.length-1?'See my result':'Next case'});
+$('next3').onclick=function(){if(S.ci<CASES.length-1){S.ci++;loadC()}else finish()};
+
+function finish(){var m2=QS.length*10,m3=CASES.length*10,max=m2+m3,tot=S.r2+S.r3,pc=Math.round(tot/max*100);
+  $('bigscore').textContent=tot+' / '+max;
+  $('rank').textContent=pc>=90?'Cycle Analyst':pc>=70?'Cycle Spotter':pc>=40?'Chart Reader':'Keep watching the curve';
+  $('breakdown').textContent='Round 1: '+S.r2+' / '+m2+'.  Round 2: '+S.r3+' / '+m3+'.  '+pc+'%.';
+  var rc='<h3>Case file: what moved the curve</h3>';
+  CASES.forEach(function(c,i){var col=S.cres[i]?'var(--exp)':'var(--rec)';
+    rc+='<div style="border:1px solid var(--line);border-left:5px solid '+col+';border-radius:8px;padding:8px 12px"><b>'+esc(c.ev)+'</b> <span class="muted">('+esc(c.lab)+')</span><br><span class="muted">'+esc(c.ans)+'</span></div>'});
+  $('recap').innerHTML=rc;
+  var nm=S.name?S.name+' | ':'';
+  $('restext').value='Spot the Cycle | '+nm+'Round 1: '+S.r2+'/'+m2+' | Round 2: '+S.r3+'/'+m3+' | Total: '+tot+'/'+max+' ('+pc+'%)';
+  show('s-end')}
+$('copy').onclick=function(){var t=$('restext');t.select();var done=function(){$('copied').textContent='Copied. Paste it into a message to your trainer.'};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(done,function(){document.execCommand('copy');done()})}else{document.execCommand('copy');done()}}
+  catch(err){$('copied').textContent='Select the text above and copy it.'}};
+$('again').onclick=function(){S.cres=[];$('copied').textContent='';show('s-intro')};
+$('go').onclick=function(){S.name=$('pname').value.trim();S.cres=[];S.qi=0;S.r2=0;show('s-r2');loadQ()};
+})();
+</script>
+</body>
+</html>
